@@ -184,15 +184,15 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
 
   return (
     <>
-      <div className="row" style={{ justifyContent: "space-between" }}>
-        <div className="tabs">
+      <div className="admin-toolbar">
+        <div className="tabs admin-tabs">
           <button className={tab === "products" ? "tab active" : "tab"} onClick={() => setTab("products")}>Products</button>
           <button className={tab === "orders" ? "tab active" : "tab"} onClick={() => setTab("orders")}>
             Orders ({orders.length})
           </button>
           <button className={tab === "settings" ? "tab active" : "tab"} onClick={() => setTab("settings")}>Settings</button>
         </div>
-        <button className="link" onClick={async () => { await store.logout(); onLogout(); }}>Log out</button>
+        <button type="button" className="link admin-logout" onClick={async () => { await store.logout(); onLogout(); }}>Log out</button>
       </div>
       {error && <p className="error">{error}</p>}
 
@@ -214,14 +214,16 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           <div className="panel">
             <h2>Listed products ({products.length})</h2>
             {products.map((p) => (
-              <div className="row" key={p.id}>
-                {p.image_url ? <img src={p.image_url} alt="" className="thumb" /> : <div className="thumb" />}
-                <div style={{ flex: 1 }}>
+              <div className="admin-product-row" key={p.id}>
+                {p.image_url ? <img src={p.image_url} alt={p.name} className="thumb" loading="lazy" /> : <div className="thumb" />}
+                <div className="admin-product-meta">
                   <strong>{p.name}</strong>
                   <div className="muted">{p.category} · {zar(p.price)} ({usd(p.price)}){p.in_stock ? "" : " · SOLD OUT"}</div>
                 </div>
-                <button className="link" onClick={() => toggleStock(p)}>{p.in_stock ? "Mark sold out" : "Mark in stock"}</button>
-                <button className="link danger" onClick={() => removeProduct(p)}>Remove</button>
+                <div className="admin-product-actions">
+                  <button type="button" className="link" onClick={() => toggleStock(p)}>{p.in_stock ? "Mark sold out" : "Mark in stock"}</button>
+                  <button type="button" className="link danger" onClick={() => removeProduct(p)}>Remove</button>
+                </div>
               </div>
             ))}
           </div>
@@ -235,7 +237,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           {orders.length === 0 && <p className="muted">No orders yet.</p>}
           {orders.map((o) => (
             <div className="order" key={o.id}>
-              <div className="row" style={{ justifyContent: "space-between" }}>
+              <div className="row order-head">
                 <strong>#{orderNumber(o.id)} · {o.customer_name}</strong>
                 <span className="muted">{new Date(o.created_at).toLocaleString()}</span>
               </div>
@@ -243,9 +245,9 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
               <div>{o.method === "delivery" ? "Delivery to" : "Pickup at"}: {o.location}</div>
               {o.notes && <div className="muted">Note: {o.notes}</div>}
               <ul>{o.items.map((i, n) => <li key={n}>{i.qty} × {i.name} (size {i.size})</li>)}</ul>
-              <div className="row" style={{ justifyContent: "space-between" }}>
+              <div className="row order-total">
                 <strong>Total {zar(o.total)} ({usd(o.total)})</strong>
-                <button className="link danger" onClick={() => removeOrder(o)}>Delete</button>
+                <button type="button" className="link danger" onClick={() => removeOrder(o)}>Delete</button>
               </div>
             </div>
           ))}

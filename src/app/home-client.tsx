@@ -14,16 +14,16 @@ function Card({ p }: { p: Product }) {
 
   return (
     <div className="card">
-      {p.image_url ? <img src={p.image_url} alt={p.name} /> : <div className="noimg">No image</div>}
+      {p.image_url ? <img src={p.image_url} alt={p.name} loading="lazy" /> : <div className="noimg">No image</div>}
       <div className="card-body">
         <span className="cat">{p.category}</span>
         <h3>{p.name}</h3>
         <p className="muted">{p.description}</p>
         <Price value={p.price} />
         {p.in_stock ? (
-          <>
-            {sizes.length > 0 && (
-              <select value={size} onChange={(e) => setSize(e.target.value)}>
+          <div className="card-actions">
+              {sizes.length > 0 && (
+              <select className="card-size" aria-label={`Size for ${p.name}`} value={size} onChange={(e) => setSize(e.target.value)}>
                 {sizes.map((s) => <option key={s}>{sizeLabel(p.category, s)}</option>)}
               </select>
             )}
@@ -37,8 +37,8 @@ function Card({ p }: { p: Product }) {
             >
               {added ? "Added ✓" : "Add to cart"}
             </button>
-          </>
-        ) : (
+            </div>
+          ) : (
           <div className="soldout">Sold out</div>
         )}
       </div>

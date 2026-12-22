@@ -29,7 +29,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <CartProvider>
           <header className="nav">
             <Link href="/" className="logo"><BrandLockup /></Link>
-            <nav>
+            <nav className="nav-links" aria-label="Primary">
               <Link href="/">Shop</Link>
               <CartLink />
               <ThemeToggle />

@@ -85,27 +85,28 @@ export default function CartPage() {
       <div className="panel">
         <h2>Your cart</h2>
         {items.map((i) => (
-          <div className="row" key={i.product.id + i.size}>
-            <div style={{ flex: 1 }}>
+          <div className="cart-item" key={i.product.id + i.size}>
+            <div className="cart-item-main">
               <strong>{i.product.name}</strong>
               <div className="muted">Size: {i.size}</div>
             </div>
             <input
+              className="qty-input"
+              aria-label={`Quantity for ${i.product.name}`}
               type="number"
               min={0}
               value={i.qty}
-              style={{ width: 64 }}
               onChange={(e) => setQty(i.product.id, i.size, Number(e.target.value))}
             />
-            <div style={{ width: 110, textAlign: "right" }}><Price value={i.product.price * i.qty} /></div>
-            <button className="link" onClick={() => remove(i.product.id, i.size)}>Remove</button>
+            <div className="cart-item-price"><Price value={i.product.price * i.qty} /></div>
+            <button type="button" className="link cart-remove" onClick={() => remove(i.product.id, i.size)}>Remove</button>
           </div>
         ))}
         <div className="row total"><span>Total</span><strong><Price value={total} /></strong></div>
         <p className="muted">Payment is arranged directly with the seller.</p>
       </div>
 
-      <form className="panel" onSubmit={submit}>
+      <form className="panel checkout-panel" onSubmit={submit}>
         <h2>Place order</h2>
         <label>Full name<input name="name" required maxLength={100} /></label>
         <label>Phone / WhatsApp<input name="phone" required maxLength={40} /></label>
