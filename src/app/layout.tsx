@@ -1,6 +1,7 @@
 import "./globals.css";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import type { Metadata } from "next";
 import { CartProvider } from "@/lib/cart";
 import CartLink from "@/components/CartLink";
 import SiteName from "@/components/SiteName";
@@ -12,7 +13,11 @@ const themeScript = `try{var t=localStorage.getItem("theme");if(!t)t=matchMedia(
 
 const shop = process.env.NEXT_PUBLIC_SHOP_NAME || "ZiStore";
 
-export const metadata = { title: shop, description: `${shop} — Move different. Fresh sneakers, tees, socks and more.` };
+export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://zistore.vercel.app"),
+  title: { default: `${shop} | Move different.`, template: `%s | ${shop}` },
+  description: `${shop} — Move different. Fresh sneakers, tees, socks and more.`,
+};
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

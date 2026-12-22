@@ -13,7 +13,7 @@ export default function SiteName() {
     return () => window.removeEventListener("storename", onChange);
   }, []);
   useEffect(() => {
-    document.title = name;
+    document.title = `${name} | Move different.`;
   }, [name]);
 
   return <>{name}</>;
