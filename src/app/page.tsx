@@ -65,7 +65,7 @@ export default function Home() {
     <>
       <section className="hero">
         <div className="hero-text">
-          <span className="eyebrow">New drops every month</span>
+          <span className="eyebrow">Move different.</span>
           <h1>Step into<br />your next pair.</h1>
           <p>Fresh sneakers, tees and socks. Order in a minute, pick up or get it delivered.</p>
           <a href="#shop" className="btn btn-light">Shop now</a>
