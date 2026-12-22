@@ -2,8 +2,8 @@ import { supabase, Product } from "./supabase";
 
 // Demo mode: when Supabase is not configured, data lives in this browser's localStorage.
 export const DEMO = !process.env.NEXT_PUBLIC_SUPABASE_URL;
-export const DEMO_EMAIL = "admin@zistore.com";
-export const DEMO_PASSWORD = "ZiStore#Admin2026";
+export const DEMO_EMAIL = "";
+export const DEMO_PASSWORD = "";
 
 export type OrderItem = { name: string; size: string; qty: number; price: number };
 export type Order = {
