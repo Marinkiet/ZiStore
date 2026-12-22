@@ -1,7 +1,7 @@
 "use client";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { CATEGORIES, Product } from "@/lib/supabase";
-import { zar, usd, orderNumber } from "@/lib/format";
+import { zar, usd, orderNumber, sizeLabel, ADULT_SIZES, KIDS_SIZES, CLOTHING_SIZES, OTHER_SIZES } from "@/lib/format";
 import * as store from "@/lib/store";
 import type { Order } from "@/lib/store";
 
@@ -29,6 +29,45 @@ function Login({ onDone }: { onDone: () => void }) {
       {error && <p className="error">{error}</p>}
       <button className="btn">Log in</button>
     </form>
+  );
+}
+
+/** Dropdown to add sizes, shown as removable chips. Sneakers: adult UK 3 and up, plus kids sizes. */
+function SizePicker({ category, value, onChange }: { category: string; value: string[]; onChange: (v: string[]) => void }) {
+  const groups: { label: string; sizes: string[] }[] =
+    category === "sneakers"
+      ? [
+          { label: "Adult (UK 3 and up)", sizes: ADULT_SIZES },
+          { label: "Kids / Youth", sizes: KIDS_SIZES },
+        ]
+      : category === "tshirts"
+      ? [{ label: "Sizes", sizes: CLOTHING_SIZES }]
+      : [{ label: "Sizes", sizes: OTHER_SIZES }];
+  const order = groups.flatMap((g) => g.sizes);
+  const add = (s: string) => s && onChange([...value, s].sort((a, b) => order.indexOf(a) - order.indexOf(b)));
+
+  return (
+    <div className="size-picker">
+      <span className="label-text">Sizes</span>
+      <select value="" onChange={(e) => add(e.target.value)}>
+        <option value="">Add a size…</option>
+        {groups.map((g) => (
+          <optgroup key={g.label} label={g.label}>
+            {g.sizes.filter((s) => !value.includes(s)).map((s) => (
+              <option key={s} value={s}>{sizeLabel(category, s)}</option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+      <div className="chips">
+        {value.length === 0 && <span className="muted">No sizes added yet.</span>}
+        {value.map((s) => (
+          <button type="button" className="chip" key={s} onClick={() => onChange(value.filter((x) => x !== s))} title="Remove">
+            {category === "sneakers" ? `UK ${s}` : s} ×
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -82,6 +121,8 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [category, setCategory] = useState("sneakers");
+  const [sizes, setSizes] = useState<string[]>([]);
 
   const load = useCallback(async () => {
     try {
@@ -106,10 +147,12 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
         category: String(f.get("category")),
         price: Number(f.get("price")),
         description: String(f.get("description") || ""),
-        sizes: String(f.get("sizes") || "").split(",").map((s) => s.trim()).filter(Boolean),
+        sizes,
         file: f.get("image") as File,
       });
       form.reset();
+      setCategory("sneakers");
+      setSizes([]);
       await load();
     } catch (err) {
       setError((err as Error).message);
@@ -160,10 +203,10 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
             <label>Name<input name="name" required /></label>
             <label>
               Category
-              <select name="category">{CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select>
+              <select name="category" value={category} onChange={(e) => { setCategory(e.target.value); setSizes([]); }}>{CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select>
             </label>
             <label>Price in ZAR (USD is calculated)<input name="price" type="number" step="0.01" min="0" required /></label>
-            <label>Sizes (sneakers: UK sizes, e.g. 6,7,8,9. US and EU are shown automatically. Others: S,M,L)<input name="sizes" /></label>
+            <SizePicker category={category} value={sizes} onChange={setSizes} />
             <label>Description<textarea name="description" rows={2} /></label>
             <label>Photo<input name="image" type="file" accept="image/*" /></label>
             <button className="btn" disabled={busy}>{busy ? "Saving…" : "Post product"}</button>

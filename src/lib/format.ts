@@ -6,10 +6,30 @@ export const zar = (n: number) => `R${num(Number(n))}`;
 export const usd = (n: number) => `$${num(Number(n) / ZAR_PER_USD)}`;
 export const bothPrices = (n: number) => `${zar(n)} (${usd(n)})`;
 
-// Sneaker sizes are entered as UK sizes. US men's size = UK + 1, EU = UK + 34 (approximate).
+// ---- Sizes ----
+// Sneaker sizes are stored as UK sizes: adults "3".."13" (halves allowed), kids "8K".."13K" and youth "1Y".."2.5Y".
+// US and EU are calculated (approximate; brands differ by about half a size).
+const range = (from: number, to: number) => {
+  const out: number[] = [];
+  for (let n = from; n <= to; n += 0.5) out.push(n);
+  return out;
+};
+export const ADULT_SIZES = range(3, 13).map(String); // starts at UK 3
+export const KIDS_SIZES = [...range(8, 13).map((n) => `${n}K`), ...range(1, 2.5).map((n) => `${n}Y`)];
+export const CLOTHING_SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
+export const OTHER_SIZES = ["One size", "S", "M", "L", "XL"];
+
 export function sizeLabel(category: string, size: string): string {
-  const uk = Number(size);
-  if (category === "sneakers" && size.trim() !== "" && !Number.isNaN(uk)) return `UK ${uk} / US ${uk + 1} / EU ${uk + 34}`;
+  const s = size.trim();
+  if (category !== "sneakers" || !s) return size;
+  const kid = /^(\d+(?:\.5)?)([KY])$/i.exec(s);
+  if (kid) {
+    const uk = Number(kid[1]);
+    const t = kid[2].toUpperCase();
+    return `UK ${uk}${t} / US ${uk + 0.5}${t} / EU ${t === "K" ? uk + 18 : uk + 32}`;
+  }
+  const uk = Number(s);
+  if (!Number.isNaN(uk)) return `UK ${uk} / US ${uk + 1} / EU ${uk + 34}`;
   return size;
 }
 

@@ -76,7 +76,7 @@ export default function Home() {
       </section>
       <section className="perks">
         <div><b>Delivery or pickup</b><span>Your choice</span></div>
-        <div><b>Authentic pairs</b><span>Checked by the seller</span></div>
+        <div><b>Premium-grade pairs</b><span>Checked by the seller</span></div>
         <div><b>Pay on receipt</b><span>Arranged with the seller</span></div>
       </section>
       <h2 id="shop" className="section-title">Shop</h2>

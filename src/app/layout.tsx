@@ -34,7 +34,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <div className="footer-in">
               <strong><SiteName /></strong>
               <span>© {new Date().getFullYear()} <SiteName />. All rights reserved.</span>
-              <Link href="/admin">Seller login</Link>
             </div>
           </footer>
         </CartProvider>
